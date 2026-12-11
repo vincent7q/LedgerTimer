@@ -119,45 +119,52 @@ class EditModal(ctk.CTkToplevel):
 
         pad = {"padx": 10, "pady": 6}
 
-        ctk.CTkLabel(self, text="Date (YYYY-MM-DD)").grid(row=0, column=0, sticky="w", **pad)
+        start_dt = datetime.strptime(row["start_time"], DT_FMT)
+        end_dt = datetime.strptime(row["end_time"], DT_FMT) if row["end_time"] else None
+
+        ctk.CTkLabel(self, text="Start Date (YYYY-MM-DD)").grid(row=0, column=0, sticky="w", **pad)
         self._date_entry = ctk.CTkEntry(self, width=150)
-        self._date_entry.insert(0, datetime.strptime(row["start_time"], DT_FMT).strftime(DATE_FMT))
+        self._date_entry.insert(0, start_dt.strftime(DATE_FMT))
         self._date_entry.grid(row=0, column=1, **pad)
 
         ctk.CTkLabel(self, text="Start Time (HH:MM)").grid(row=1, column=0, sticky="w", **pad)
         self._start_entry = ctk.CTkEntry(self, width=150)
-        self._start_entry.insert(0, datetime.strptime(row["start_time"], DT_FMT).strftime(DISPLAY_TIME_FMT))
+        self._start_entry.insert(0, start_dt.strftime(DISPLAY_TIME_FMT))
         self._start_entry.grid(row=1, column=1, **pad)
 
-        ctk.CTkLabel(self, text="End Time (HH:MM)").grid(row=2, column=0, sticky="w", **pad)
-        end_val = ""
-        if row["end_time"]:
-            end_val = datetime.strptime(row["end_time"], DT_FMT).strftime(DISPLAY_TIME_FMT)
+        ctk.CTkLabel(self, text="End Date (YYYY-MM-DD)").grid(row=2, column=0, sticky="w", **pad)
+        self._end_date_entry = ctk.CTkEntry(self, width=150)
+        self._end_date_entry.insert(0, (end_dt or start_dt).strftime(DATE_FMT))
+        self._end_date_entry.grid(row=2, column=1, **pad)
+
+        ctk.CTkLabel(self, text="End Time (HH:MM)").grid(row=3, column=0, sticky="w", **pad)
+        end_val = end_dt.strftime(DISPLAY_TIME_FMT) if end_dt else ""
         self._end_entry = ctk.CTkEntry(self, width=150, placeholder_text="leave blank if still running")
         self._end_entry.insert(0, end_val)
-        self._end_entry.grid(row=2, column=1, **pad)
+        self._end_entry.grid(row=3, column=1, **pad)
 
-        ctk.CTkLabel(self, text="Description").grid(row=3, column=0, sticky="w", **pad)
+        ctk.CTkLabel(self, text="Description").grid(row=4, column=0, sticky="w", **pad)
         self._desc_entry = ctk.CTkEntry(self, width=300)
         self._desc_entry.insert(0, row["description"] or "")
-        self._desc_entry.grid(row=3, column=1, **pad)
+        self._desc_entry.grid(row=4, column=1, **pad)
 
-        ctk.CTkLabel(self, text="Project (optional)").grid(row=4, column=0, sticky="w", **pad)
+        ctk.CTkLabel(self, text="Project (optional)").grid(row=5, column=0, sticky="w", **pad)
         self._proj_entry = ctk.CTkEntry(self, width=300)
         self._proj_entry.insert(0, row["project"] or "")
-        self._proj_entry.grid(row=4, column=1, **pad)
+        self._proj_entry.grid(row=5, column=1, **pad)
 
         self._err_label = ctk.CTkLabel(self, text="", text_color="red")
-        self._err_label.grid(row=5, column=0, columnspan=2, **pad)
+        self._err_label.grid(row=6, column=0, columnspan=2, **pad)
 
         btn_frame = ctk.CTkFrame(self, fg_color="transparent")
-        btn_frame.grid(row=6, column=0, columnspan=2, pady=10)
+        btn_frame.grid(row=7, column=0, columnspan=2, pady=10)
         ctk.CTkButton(btn_frame, text="Save", command=self._save).pack(side="left", padx=8)
         ctk.CTkButton(btn_frame, text="Cancel", fg_color="gray", command=self.destroy).pack(side="left", padx=8)
 
     def _save(self):
         date_str  = self._date_entry.get().strip()
         start_str = self._start_entry.get().strip()
+        end_date_str = self._end_date_entry.get().strip() or date_str
         end_str   = self._end_entry.get().strip()
         desc      = self._desc_entry.get().strip()
         project   = self._proj_entry.get().strip() or None
@@ -165,7 +172,7 @@ class EditModal(ctk.CTkToplevel):
         try:
             datetime.strptime(date_str, DATE_FMT)
         except ValueError:
-            self._err_label.configure(text="Invalid date. Use YYYY-MM-DD.")
+            self._err_label.configure(text="Invalid start date. Use YYYY-MM-DD.")
             return
 
         try:
@@ -179,13 +186,18 @@ class EditModal(ctk.CTkToplevel):
 
         if end_str:
             try:
+                datetime.strptime(end_date_str, DATE_FMT)
+            except ValueError:
+                self._err_label.configure(text="Invalid end date. Use YYYY-MM-DD.")
+                return
+            try:
                 datetime.strptime(end_str, DISPLAY_TIME_FMT)
             except ValueError:
                 self._err_label.configure(text="Invalid end time. Use HH:MM.")
                 return
-            end_iso = f"{date_str}T{end_str}:00"
+            end_iso = f"{end_date_str}T{end_str}:00"
             if end_iso <= start_iso:
-                self._err_label.configure(text="End time must be after start time.")
+                self._err_label.configure(text="End must be after start.")
                 return
 
         db.update_log(self._row["id"], start_iso, end_iso, desc, project)
