@@ -23,7 +23,7 @@ A lightweight, open-source, privacy-first desktop time tracker built with **Pyth
 * **GUI Framework:** `customtkinter` (Modern, sleek, dark/light mode responsive widgets)
 * **Data Storage:** `sqlite3` (Built into Python, zero setup required)
 * **Data Export:** Python's native `csv` module
-* **Packaging Tool:** `PyInstaller` for single-file executable distribution (`.exe`, `.app`, or Linux binary)
+* **Packaging Tool:** `PyInstaller` for standalone executable distribution (`.exe`, `.app`, or Linux binary)
 
 ---
 
@@ -88,7 +88,7 @@ A lightweight, open-source, privacy-first desktop time tracker built with **Pyth
 
    | Setting | Value |
    |---|---|
-   | Single-file output | `--onefile` |
+   | Folder output | `--onedir` |
    | No console window | `--windowed` |
    | CustomTkinter assets | bundled via `collect_data_files` |
    | App icon (window + taskbar) | `ledgertimer/app_icon.ico` |
@@ -98,9 +98,13 @@ A lightweight, open-source, privacy-first desktop time tracker built with **Pyth
 
 4. The finished executable is at:
    ```
-   dist/LedgerTimer.exe
+   dist/LedgerTimer/LedgerTimer.exe
    ```
-   `ledger.db` will be created automatically in the same folder as the `.exe` on first run.
+   It needs the `_internal` folder beside it, so copy the whole `dist/LedgerTimer` folder to a permanent location (e.g. `C:\Apps\LedgerTimer`) and run it from there. `ledger.db` will be created automatically in the same folder as the `.exe` on first run.
+
+   > **Do not** use the app from inside `dist/` — every build deletes and recreates `dist/LedgerTimer`, including any `ledger.db` in it.
+
+   To update an installed copy, close the app and replace `LedgerTimer.exe` and `_internal`; keep `ledger.db`.
 
 ---
 
@@ -132,12 +136,12 @@ PyInstaller cannot cross-compile — the Linux binary must be built **on Linux**
 
 4. The finished binary is at:
    ```
-   dist/LedgerTimer
+   dist/LedgerTimer/LedgerTimer
    ```
    Make it executable if needed:
    ```bash
-   chmod +x dist/LedgerTimer
-   ./dist/LedgerTimer
+   chmod +x dist/LedgerTimer/LedgerTimer
+   ./dist/LedgerTimer/LedgerTimer
    ```
 
 ### Using a Linux VM or CI

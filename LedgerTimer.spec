@@ -3,7 +3,11 @@
 PyInstaller build spec for LedgerTimer.
 
 Build:  python -m PyInstaller LedgerTimer.spec --noconfirm
-Output: dist/LedgerTimer.exe — single file, no console window.
+Output: dist/LedgerTimer/ — folder mode (onedir), no console window. The exe
+        needs the _internal folder beside it.
+
+Each build deletes and recreates dist/LedgerTimer/, including any ledger.db in
+it. Copy the folder elsewhere before using the app.
 
 Do not run a raw `pyinstaller --onefile ...`; it regenerates this file and
 loses the icon and data-file settings.
@@ -38,16 +42,13 @@ pyz = PYZ(a.pure)
 exe = EXE(
     pyz,
     a.scripts,
-    a.binaries,
-    a.datas,
     [],
+    exclude_binaries=True,
     name="LedgerTimer",
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
     upx=True,
-    upx_exclude=[],
-    runtime_tmpdir=None,
     console=False,
     disable_windowed_traceback=False,
     argv_emulation=False,
@@ -55,4 +56,14 @@ exe = EXE(
     codesign_identity=None,
     entitlements_file=None,
     icon="ledgertimer/app_icon.ico",
+)
+
+coll = COLLECT(
+    exe,
+    a.binaries,
+    a.datas,
+    strip=False,
+    upx=True,
+    upx_exclude=[],
+    name="LedgerTimer",
 )

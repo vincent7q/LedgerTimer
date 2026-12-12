@@ -91,7 +91,7 @@ pytest tests/test_database.py::test_stop_timer_clears_running
 ```bash
 python -m PyInstaller LedgerTimer.spec --noconfirm
 ```
-Always use `LedgerTimer.spec` — never raw `pyinstaller --onefile` (it regenerates the spec and loses icon settings). Output lands at `dist/LedgerTimer.exe`.
+Always use `LedgerTimer.spec` — never raw `pyinstaller --onefile` (it regenerates the spec and loses icon settings). Output is folder mode (onedir): `dist/LedgerTimer/LedgerTimer.exe` plus `_internal/`. Each build wipes `dist/LedgerTimer/`, including any `ledger.db` in it, so never run the app for real use from there.
 
 **Regenerate app icon (optional):**
 ```bash
